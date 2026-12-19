@@ -464,6 +464,12 @@ button.card:active{transform:translateY(3px) scale(.98)}
 .home-room .hi{cursor:pointer}
 .home-room .hi[onclick] .hart{animation:pulse 1.6s ease-in-out infinite}
 .home-edit{position:absolute;right:2%;top:3%;z-index:2000;background:rgba(255,255,255,.92);color:var(--ink);font-weight:700;padding:6px 14px;border-radius:999px;box-shadow:0 3px 0 rgba(0,0,0,.12);font-size:1rem}
+.fam-pick{position:relative}
+.fam-pick .fnum{position:absolute;left:-6px;top:-6px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-size:.95rem;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.fam-pick.on .fnum{background:var(--green-d)}
+.fam-all .fall{display:grid;grid-template-columns:1fr 1fr;background:#fff6c9}
+.fam-all .fall i{display:block;overflow:hidden}.fam-all .fall svg{width:100%;height:100%}
+.fam-all{background:#fff6c9}
 
 /* app no iPad: respeita a barra de status e evita o "puxar para recarregar" */
 html,body{overscroll-behavior:none}
@@ -1452,7 +1458,7 @@ SCREENS.choose=()=>{
   <h3 class="mt">${t('day_len')}</h3>
   <div class="row center">${DAY_OPTS.map(n=>`<button class="chip-btn ${len===n?'on':''}" onclick="ui.dayLen=${n};sfx.click();render()">⏱️ ${t('min_n',{n})}</button>`).join('')}</div>
   <h3 class="mt">${t('fam_title')}</h3>
-  <div class="row center">${G.family.map(m=>`<button class="fam-pick ${crew.includes(m.id)?'on':''}" onclick="toggleCrew('${m.id}')"><div class="fh">${avatarSVG(m.look,{head:true})}</div><span>${esc(memberName(m.id))}</span></button>`).join('')}</div>
+  <div class="row center">${G.family.map((m,i)=>`<button class="fam-pick ${crew.includes(m.id)?'on':''}" onclick="toggleCrew('${m.id}')"><b class="fnum">${i+1}</b><div class="fh">${avatarSVG(m.look,{head:true})}</div><span>${esc(memberName(m.id))}</span></button>`).join('')}${G.family.length>1?`<button class="fam-pick fam-all ${G.family.every(m=>crew.includes(m.id))?'on':''}" onclick="toggleAllCrew()"><b class="fnum">${G.family.length+1}</b><div class="fh fall">${G.family.slice(0,4).map(m=>`<i>${avatarSVG(m.look,{head:true})}</i>`).join('')}</div><span>${t('crew_all')}</span></button>`:''}</div>
   <p class="muted small">${t('fam_hint')}</p>
   <p style="font-size:1.2rem">🪙 ${t('budget_expl',{n:b})} ${G.piggy?t('budget_piggy',{n:G.piggy}):''}</p>
   <button class="btn big green mt" onclick="startPacking()">${t('pack_btn')}</button></div>`;}
@@ -1460,6 +1466,7 @@ SCREENS.choose=()=>{
  <div class="tabs cont-tabs">${conts.map(k=>`<button class="${cont===k?'on':''}" onclick="ui.cont='${k}';sfx.click();render()">${t('cont_'+k)}</button>`).join('')}</div>
  <div class="grid c5">${cards}</div>${plan}`;
 };
+function toggleAllCrew(){const all=G.family.every(m=>(ui.crew||[]).includes(m.id));ui.crew=all?[]:G.family.map(m=>m.id);sfx.click();render();}
 function toggleCrew(id){const c=ui.crew||(ui.crew=[]);const i=c.indexOf(id);if(i>=0)c.splice(i,1);else c.push(id);sfx.click();render();}
 function pickCountry(id){ui.country=id;if(!ui.days)ui.days=3;sfx.click();render();setTimeout(()=>{const el=document.getElementById('planBox');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});},60);}
 function pickDays(n){ui.days=n;sfx.click();render();}
@@ -2400,6 +2407,7 @@ function polaroid(ph,i){
 function askReset(){sfx.click();modal(`<div class="big">⚠️</div><p style="font-size:1.15rem">${t('confirm_reset')}</p><div class="row center mt"><button class="btn ghost" onclick="closeModal()">${t('cancel')}</button><button class="btn" onclick="doReset()">${t('yes_reset')}</button></div>`);}
 function doReset(){const lang=G.lang;try{localStorage.removeItem(SAVE_KEY);}catch(e){}G=JSON.parse(JSON.stringify(DEF));G.lang=lang;save();T=null;go('title');}
 
+Object.assign(S,{crew_all:["Todos","Tous","Tất cả"]});
 /* ============ MINHA CASA (decorar os comodos) ============ */
 Object.assign(S,{
  house:["Minha casa","Ma maison","Nhà của tớ"],
