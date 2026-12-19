@@ -438,7 +438,14 @@ button.card:active{transform:translateY(3px) scale(.98)}
 .hi .hemo{display:block;text-align:center;line-height:1}
 .hi .hshadow{position:absolute;left:8%;right:8%;bottom:-1.2cqw;height:2.4cqw;border-radius:50%;background:radial-gradient(rgba(0,0,0,.32),rgba(0,0,0,0) 70%)}
 .hi.sel .hart{outline:3px dashed var(--accent);outline-offset:4px;border-radius:8px}
-.hrooms,.htools,.hcats{flex-wrap:wrap;justify-content:center}
+.htools,.hcats{flex-wrap:wrap;justify-content:center}
+.hrooms{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+.hrooms .chip-btn{flex:0 0 auto;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.hown{display:inline-block;width:28px;height:28px;border-radius:50%;overflow:hidden;background:#fff}.hown svg{width:100%;height:100%}
+.hnav{display:flex;justify-content:space-between;gap:10px;margin:4px 0 6px}
+.hnav .btn{min-height:46px;padding:8px 18px;font-size:1.05rem}
+.hcat-item b{display:block;font-size:.85rem;margin-top:4px;line-height:1.1}
+.hcat-item.person{flex-direction:column}.hcat-item.on{outline:4px solid var(--ink)}
 .htools .sp{flex:1}
 .hsel-bar{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:10px}
 .hhint{margin:10px 0 0}
@@ -2401,9 +2408,11 @@ Object.assign(S,{
  h_clear:["Esvaziar o cômodo","Vider la pièce","Dọn trống phòng"],
  h_clear_q:["Tirar tudo deste cômodo?","Tout enlever de cette pièce ?","Bỏ hết đồ trong phòng này?"],
  h_yes:["Sim, tirar tudo","Oui, tout enlever","Có, bỏ hết"],
- h_sel:["Objeto escolhido:","Objet choisi :","Đồ đã chọn:"],h_items:["Objetos","Objets","Đồ vật"]
+ h_sel:["Objeto escolhido:","Objet choisi :","Đồ đã chọn:"],
+ h_meu:["Meu quarto","Ma chambre","Phòng của tớ"],h_qn:["Quarto {n}","Chambre {n}","Phòng {n}"],h_qof:["Quarto de {name}","Chambre de {name}","Phòng của {name}"],
+ h_owner:["De quem é?","À qui ?","Của ai?"],h_nobody:["Ninguém","Personne","Không ai"],h_back:["Voltar","Retour","Quay lại"],h_travel:["Viajar","Voyager","Đi du lịch"],h_items:["Objetos","Objets","Đồ vật"]
 });
-const ROOMS=[['quarto','🛏️'],['cozinha','🍳'],['banheiro','🛁'],['sala','🛋️'],['jardim','🌳']];
+const ROOMS=[['quarto','🛏️'],['quarto2','🛏️'],['quarto3','🛏️'],['quarto4','🛏️'],['quarto5','🛏️'],['cozinha','🍳'],['banheiro','🛁'],['sala','🛋️'],['jardim','🌳']];
 const H_WALLS=[{c:'#ffd6e7'},{c:'#cfe8ff'},{c:'#d8f5d0'},{c:'#fff3b0'},{c:'#e6dcff'},{c:'#ffffff'},{c:'#ffb3a7'},
  {c:'#ffd6e7',p:'heart'},{c:'#cfe8ff',p:'star'},{c:'#fff3b0',p:'stripe'},{c:'#d8f5d0',p:'dot'},{c:'#e6dcff',p:'star'},{c:'#2b2f6b',p:'star'}];
 const H_FLOORS=[{c:'#c8915a',p:'wood'},{c:'#e9d7b8',p:'wood'},{c:'#8a5a34',p:'wood'},{c:'#ffffff',p:'tile'},{c:'#9fd3ff',p:'tile'},{c:'#b9b1a8',p:'tile'},
@@ -2458,6 +2467,10 @@ const HI={
 const H_CATS=[['moveis','🛋️'],['cozinha','🍳'],['banheiro','🛁'],['enfeites','🖼️'],['menina','🎀'],['menino','⚽'],['jardim','🌳'],['pessoas','👨‍👩‍👧']];
 const H_DEFAULT={
  quarto:{w:0,f:0,items:[{k:'tapete',x:52,y:97},{k:'cama',x:30,y:90},{k:'estante',x:84,y:84},{k:'urso',x:52,y:84},{k:'planta',x:95,y:92}]},
+ quarto2:{w:8,f:1,items:[{k:'tapete',x:52,y:97,c:5},{k:'cama_azul',x:32,y:90},{k:'luminaria',x:58,y:88}]},
+ quarto3:{w:10,f:0,items:[{k:'tapete',x:52,y:97,c:7},{k:'cama',x:32,y:90,c:7},{k:'planta',x:90,y:92}]},
+ quarto4:{w:4,f:2,items:[{k:'tapete',x:52,y:97,c:3},{k:'beliche',x:28,y:90},{k:'comoda',x:75,y:90}]},
+ quarto5:{w:3,f:1,items:[{k:'tapete',x:52,y:97,c:9},{k:'cama',x:32,y:90,c:9},{k:'armario',x:80,y:88}]},
  cozinha:{w:3,f:3,items:[{k:'geladeira',x:12,y:88},{k:'fogao',x:32,y:88},{k:'pia',x:56,y:88},{k:'mesa',x:82,y:92},{k:'frutas',x:78,y:73}]},
  banheiro:{w:1,f:4,items:[{k:'banheira',x:28,y:90},{k:'vaso',x:62,y:88},{k:'espelho',x:80,y:46},{k:'patinho',x:24,y:74}]},
  sala:{w:2,f:1,items:[{k:'tapete',x:46,y:97},{k:'sofa',x:40,y:88},{k:'tv',x:82,y:80},{k:'planta',x:10,y:90},{k:'quadro',x:42,y:36}]},
@@ -2518,11 +2531,12 @@ function hItemHTML(it,i){
  return `<div class="hi ${ui.hsel===i?'sel':''} ${onWall?'wall':''}" data-i="${i}" style="left:${it.x}%;top:${it.y}%;width:${hItemW(it).toFixed(2)}cqw;z-index:${['tapete','piscina'].includes(it.k)?i+1:Math.round(it.y*10)+i};--fx:${it.fl?-1:1}">${onWall?'':'<i class="hshadow"></i>'}<div class="hart">${hItemArt(it)}</div></div>`;
 }
 SCREENS.casa=()=>{
- const h=houseData(),rd=hRoom(),cat=ui.hcat||'moveis',tool=ui.htool||'items';
+ const h=houseData(),rd=hRoom(),cat=ui.hcat||'moveis';let tool=ui.htool||'items';if(tool==='owner'&&!(h.room.startsWith('quarto')&&h.room!=='quarto'))tool='items';
  const people=['me',...(G.family||[]).map(m=>m.id)];
  const sel=ui.hsel!=null?rd.items[ui.hsel]:null;
  let panel='';
  if(tool==='wall')panel=`<div class="swatches">${H_WALLS.map((w,i)=>`<button class="hsw ${rd.w===i?'on':''}" style="background:${w.c}" onclick="hSet('w',${i})">${w.p?{heart:'💗',star:'⭐',stripe:'〰️',dot:'•'}[w.p]:''}</button>`).join('')}</div>`;
+ else if(tool==='owner')panel=`<div class="hcat-grid">${people.map(id=>`<button class="hcat-item person ${rd.owner===id?'on':''}" onclick="hOwner('${id}')">${avatarSVG(memberLook(id),{head:true})}<b>${esc(memberName(id))}</b></button>`).join('')}<button class="hcat-item" onclick="hOwner(null)"><span>🚫</span><b>${t('h_nobody')}</b></button></div>`;
  else if(tool==='floor')panel=`<div class="swatches">${H_FLOORS.map((f,i)=>`<button class="hsw ${rd.f===i?'on':''}" style="background:${f.c}" onclick="hSet('f',${i})">${f.p?{wood:'🪵',tile:'▦',grass:'🌱',sand:'🏖️'}[f.p]:''}</button>`).join('')}</div>`;
  else{
   const list=cat==='pessoas'?people.map(id=>`<button class="hcat-item person" onclick="hAdd('p:${id}')">${avatarSVG(memberLook(id),{head:true})}</button>`).join('')
@@ -2535,13 +2549,15 @@ SCREENS.casa=()=>{
   ${sel.k.startsWith('p:')||!HI[sel.k]||!HI[sel.k].f?'':`<button class="chip-btn" onclick="hColor()" aria-label="cor">🎨</button>`}
   <button class="chip-btn" onclick="hDel()" aria-label="tirar">🗑️</button></div>`:'';
  return `<div class="house-top">
-  <div class="tabs hrooms">${ROOMS.map(([r,e])=>`<button class="chip-btn ${h.room===r?'on':''}" onclick="hRoomGo('${r}')">${e} ${t('h_'+r)}</button>`).join('')}</div>
+  <div class="hnav"><button class="btn ghost hback" onclick="leaveToHome()">⬅️ ${t('h_back')}</button><button class="btn blue htravel" onclick="go('choose')">🌍 ${t('h_travel')}</button></div>
+  <div class="tabs hrooms">${ROOMS.map(([r,e])=>{const o=r.startsWith('quarto')&&h.rooms[r]&&h.rooms[r].owner;return `<button class="chip-btn ${h.room===r?'on':''}" onclick="hRoomGo('${r}')">${o?`<span class="hown">${avatarSVG(memberLook(o),{head:true})}</span>`:e} ${hRoomName(r)}</button>`;}).join('')}</div>
   <div class="house-scene" id="hscene">${houseBg(h.room,rd)}${rd.items.map(hItemHTML).join('')}</div>
   ${selBar||`<p class="center muted small hhint">${t('h_hint')}</p>`}
  </div>
  <div class="tabs htools"><button class="chip-btn ${tool==='items'?'on':''}" onclick="ui.htool='items';render()">🧸 ${t('h_items')}</button>
   <button class="chip-btn ${tool==='wall'?'on':''}" onclick="ui.htool='wall';render()">🧱 ${h.room==='jardim'?t('h_sky'):t('h_wall')}</button>
   <button class="chip-btn ${tool==='floor'?'on':''}" onclick="ui.htool='floor';render()">🟫 ${t('h_floor')}</button>
+  ${h.room.startsWith('quarto')&&h.room!=='quarto'?`<button class="chip-btn ${tool==='owner'?'on':''}" onclick="ui.htool='owner';render()">👤 ${t('h_owner')}</button>`:''}
   <div class="sp"></div><button class="chip-btn" onclick="hAskClear()">🧹 ${t('h_clear')}</button></div>
  ${panel}`;
 };
@@ -2566,6 +2582,10 @@ AFTER.casa=()=>{
  sc.addEventListener('pointerup',end);sc.addEventListener('pointercancel',end);
 };
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function hRoomName(r){const rd=houseData().rooms[r];if(r==='quarto')return t('h_meu');
+ if(r.startsWith('quarto')){if(rd&&rd.owner&&(rd.owner==='me'||(G.family||[]).some(m=>m.id===rd.owner))){const nm=memberName(rd.owner);if(nm&&nm!==t('fam_noname'))return t('h_qof',{name:esc(nm)});}return t('h_qn',{n:r.slice(6)});}
+ return t('h_'+r);}
+function hOwner(id){hRoom().owner=id||null;ui.htool='items';save();sfx.ok();render();}
 function hRoomGo(r){houseData().room=r;ui.hsel=null;save();sfx.click();render();}
 function hSet(k,i){hRoom()[k]=i;save();sfx.click();render();}
 function hAdd(k){const rd=hRoom(),wall=['quadro','relogio','espelho','arcoiris','estrela','balao','pipa','passaro','borboleta'].includes(k);

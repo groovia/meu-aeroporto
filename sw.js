@@ -1,6 +1,6 @@
 // Service worker do "Meu Aeroporto!": guarda o jogo no aparelho para funcionar sem internet.
 // Ao publicar uma versão nova, troque VERSION para o iPad baixar a atualização.
-const VERSION = 'v12-2026-12-19';
+const VERSION = 'v13-2026-12-19';
 const CACHE = 'meu-aeroporto-' + VERSION;
 const APP_FILES = [
   './',
