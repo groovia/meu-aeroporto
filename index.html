@@ -457,6 +457,10 @@ button.card:active{transform:translateY(3px) scale(.98)}
 .hcat-item svg{width:100%;height:100%}
 .hcat-item span{font-size:2.6rem;line-height:1}
 .hcat-item.person svg{width:90%;height:90%}
+.home-room{cursor:pointer;height:auto;aspect-ratio:16/10;width:min(100%,calc(48vh * 1.6));margin:0 auto}
+.home-room-in{position:absolute;inset:0;container-type:size}
+.home-room .hi{cursor:pointer}
+.home-edit{position:absolute;right:2%;top:3%;z-index:2000;background:rgba(255,255,255,.92);color:var(--ink);font-weight:700;padding:6px 14px;border-radius:999px;box-shadow:0 3px 0 rgba(0,0,0,.12);font-size:1rem}
 
 /* app no iPad: respeita a barra de status e evita o "puxar para recarregar" */
 html,body{overscroll-behavior:none}
@@ -1415,9 +1419,9 @@ function editMember(id){const m=G.family.find(x=>x.id===id);sfx.click();go('avat
 
 SCREENS.home=()=>{
  const n=Object.keys(G.stamps).length;
- return `<div class="scene home-scene">${homeSVG()}
-  <button class="deco globe-btn" style="left:3%;bottom:2%;z-index:2" onclick="go('choose')" aria-label="globo">🌍</button>
-  ${crewHTML(['me',...G.family.map(m=>m.id)],{left:58,walk:true,h:78})}
+ return `<div class="scene home-scene home-room" onclick="if(!event.target.closest('button'))go('casa')">${homeRoomHTML()}
+  <button class="deco globe-btn" style="left:3%;bottom:2%;z-index:2000" onclick="go('choose')" aria-label="globo">🌍</button>
+  <div class="home-edit">✏️ ${t('h_edit')}</div>
  </div>
  <h2 class="center mt">${t('home_hi',{name:pname()})}</h2>
  <div class="grid home-menu">
@@ -2410,7 +2414,7 @@ Object.assign(S,{
  h_yes:["Sim, tirar tudo","Oui, tout enlever","Có, bỏ hết"],
  h_sel:["Objeto escolhido:","Objet choisi :","Đồ đã chọn:"],
  h_meu:["Meu quarto","Ma chambre","Phòng của tớ"],h_qn:["Quarto {n}","Chambre {n}","Phòng {n}"],h_qof:["Quarto de {name}","Chambre de {name}","Phòng của {name}"],
- h_owner:["De quem é?","À qui ?","Của ai?"],h_nobody:["Ninguém","Personne","Không ai"],h_back:["Voltar","Retour","Quay lại"],h_travel:["Viajar","Voyager","Đi du lịch"],h_items:["Objetos","Objets","Đồ vật"]
+ h_owner:["De quem é?","À qui ?","Của ai?"],h_nobody:["Ninguém","Personne","Không ai"],h_back:["Voltar","Retour","Quay lại"],h_edit:["Toque para decorar","Touche pour décorer","Chạm để trang trí"],h_travel:["Viajar","Voyager","Đi du lịch"],h_items:["Objetos","Objets","Đồ vật"]
 });
 const ROOMS=[['quarto','🛏️'],['quarto2','🛏️'],['quarto3','🛏️'],['quarto4','🛏️'],['quarto5','🛏️'],['cozinha','🍳'],['banheiro','🛁'],['sala','🛋️'],['jardim','🌳']];
 const H_WALLS=[{c:'#ffd6e7'},{c:'#cfe8ff'},{c:'#d8f5d0'},{c:'#fff3b0'},{c:'#e6dcff'},{c:'#ffffff'},{c:'#ffb3a7'},
@@ -2582,6 +2586,9 @@ AFTER.casa=()=>{
  sc.addEventListener('pointerup',end);sc.addEventListener('pointercancel',end);
 };
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+// tela inicial: mostra o quarto que a crianca decorou
+function homeRoomHTML(){const rd=houseData().rooms.quarto;
+ return `<div class="home-room-in">${houseBg('quarto',rd)}${rd.items.map((it,i)=>{const onWall=it.y<62;return `<div class="hi ${onWall?'wall':''}" style="left:${it.x}%;top:${it.y}%;width:${hItemW(it).toFixed(2)}cqw;z-index:${['tapete','piscina'].includes(it.k)?i+1:Math.round(it.y*10)+i};--fx:${it.fl?-1:1};pointer-events:none">${onWall?'':'<i class="hshadow"></i>'}<div class="hart">${hItemArt(it)}</div></div>`;}).join('')}</div>`;}
 function hRoomName(r){const rd=houseData().rooms[r];if(r==='quarto')return t('h_meu');
  if(r.startsWith('quarto')){if(rd&&rd.owner&&(rd.owner==='me'||(G.family||[]).some(m=>m.id===rd.owner))){const nm=memberName(rd.owner);if(nm&&nm!==t('fam_noname'))return t('h_qof',{name:esc(nm)});}return t('h_qn',{n:r.slice(6)});}
  return t('h_'+r);}
