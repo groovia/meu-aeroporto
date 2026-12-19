@@ -473,6 +473,8 @@ button.card:active{transform:translateY(3px) scale(.98)}
 .ss-video{position:relative;border-radius:14px;overflow:hidden;background:#000;line-height:0}
 .ss-video video{width:100%;max-height:52vh;display:block;background:#000}
 .ss-video .ss-end{position:absolute;inset:auto 0 12px 0;line-height:1.2}
+.restart-btn{width:auto!important;padding:0 14px!important;gap:6px;display:flex;align-items:center;font-weight:700;font-size:1rem}
+@media (max-width:520px){.restart-btn span{display:none}}
 
 /* app no iPad: respeita a barra de status e evita o "puxar para recarregar" */
 html,body{overscroll-behavior:none}
@@ -1056,6 +1058,7 @@ function topbar(){
   ${showHome?`<button class="icon-btn" onclick="leaveToHome()" aria-label="home">🏠</button>`:''}
   ${showCoins?`<div class="coin-chip" id="coinChip">🪙 <b id="coinN">${T.money}</b></div>`:''}
   <div class="sp"></div>
+  ${inTrip?`<button class="icon-btn restart-btn" onclick="askRestartTrip()" aria-label="recomeçar">🔄 <span>${t('restart_trip')}</span></button>`:''}
   <button class="icon-btn" onclick="toggleMute()" aria-label="som">${G.mute?'🔇':'🔊'}</button>
   <div class="lang">${['pt','fr','vi'].map(l=>`<button class="${G.lang===l?'on':''}" onclick="setLang('${l}')">${l.toUpperCase()}</button>`).join('')}</div>
  </div>`;
@@ -1684,6 +1687,8 @@ function snackModal(){
 }
 function pickSnack(e){ui.snackDone=true;closeModal();floaty(e);toast(t('fl_yum'));sfx.ok();}
 function toggleFlightPause(){ui.fpaused=!ui.fpaused;sfx.click();render();}
+function askRestartTrip(){sfx.click();modal(`<div class="big">🔄</div><p style="font-size:1.15rem">${t('restart_q')}</p><div class="row center mt"><button class="btn ghost" onclick="closeModal()">${t('cancel')}</button><button class="btn" onclick="restartTrip()">${t('restart_yes')}</button></div>`);}
+function restartTrip(){const p=T?{country:T.c,days:T.days,dayLen:Math.round(T.dayMs/60000),crew:T.crew.slice()}:{};closeModal();T=null;go('choose',p);sfx.ok();toast(t('restart_done'));}
 function skipFlight(){ui.fpaused=false;ui.fp=1;ui.snackDone=true;ui.drinkDone=true;}
 // voo mais longo quanto mais longe: de 25 segundos (Franca) a uns 75 (Australia)
 // voo de 1 minuto (Franca) a 3 minutos (Japao, Australia)
@@ -2424,7 +2429,7 @@ function polaroid(ph,i){
 function askReset(){sfx.click();modal(`<div class="big">⚠️</div><p style="font-size:1.15rem">${t('confirm_reset')}</p><div class="row center mt"><button class="btn ghost" onclick="closeModal()">${t('cancel')}</button><button class="btn" onclick="doReset()">${t('yes_reset')}</button></div>`);}
 function doReset(){const lang=G.lang;try{localStorage.removeItem(SAVE_KEY);}catch(e){}G=JSON.parse(JSON.stringify(DEF));G.lang=lang;save();T=null;go('title');}
 
-Object.assign(S,{fl_pause:["⏸️ Pausar o voo","⏸️ Mettre le vol en pause","⏸️ Tạm dừng chuyến bay"],fl_resume:["▶️ Continuar o voo","▶️ Reprendre le vol","▶️ Tiếp tục bay"],fl_paused:["⏸️ Voo pausado. Escolha seu filme com calma!","⏸️ Vol en pause. Choisis ton film tranquillement !","⏸️ Đang tạm dừng. Cứ thong thả chọn phim nhé!"],crew_all:["Todos","Tous","Tất cả"]});
+Object.assign(S,{restart_trip:["Começar de novo","Recommencer","Bắt đầu lại"],restart_q:["Começar a viagem de novo? Você volta para escolher o país, e as moedas desta viagem voltam.","Recommencer le voyage ? Tu reviens au choix du pays, et les pièces de ce voyage reviennent.","Bắt đầu lại chuyến đi? Bạn sẽ quay lại chọn nước, và tiền của chuyến này được trả lại."],restart_yes:["Sim, começar de novo","Oui, recommencer","Có, bắt đầu lại"],restart_done:["Viagem recomeçada! Escolha tudo de novo.","Voyage recommencé ! Choisis tout à nouveau.","Đã bắt đầu lại! Chọn lại từ đầu nhé."],fl_pause:["⏸️ Pausar o voo","⏸️ Mettre le vol en pause","⏸️ Tạm dừng chuyến bay"],fl_resume:["▶️ Continuar o voo","▶️ Reprendre le vol","▶️ Tiếp tục bay"],fl_paused:["⏸️ Voo pausado. Escolha seu filme com calma!","⏸️ Vol en pause. Choisis ton film tranquillement !","⏸️ Đang tạm dừng. Cứ thong thả chọn phim nhé!"],crew_all:["Todos","Tous","Tất cả"]});
 /* ============ MINHA CASA (decorar os comodos) ============ */
 Object.assign(S,{
  house:["Minha casa","Ma maison","Nhà của tớ"],
