@@ -1,6 +1,6 @@
 // Service worker do "Meu Aeroporto!": guarda o jogo no aparelho para funcionar sem internet.
 // Ao publicar uma versão nova, troque VERSION para o iPad baixar a atualização.
-const VERSION = 'v19-2026-12-19';
+const VERSION = 'v20-2026-12-19';
 const CACHE = 'meu-aeroporto-' + VERSION;
 const APP_FILES = [
   './',
@@ -46,6 +46,8 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   const isFont = url.host === 'fonts.googleapis.com' || url.host === 'fonts.gstatic.com';
   if (url.origin !== self.location.origin && !isFont) return;
+  // filmes: o Safari pede o video em pedacos; deixa ir direto para a internet
+  if (url.pathname.endsWith('.mp4')) return;
   // a página do jogo: busca primeiro na internet (versão mais nova); sem internet, usa a guardada
   if (req.mode === 'navigate') {
     event.respondWith((async () => {

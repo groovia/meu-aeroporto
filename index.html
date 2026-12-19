@@ -470,6 +470,9 @@ button.card:active{transform:translateY(3px) scale(.98)}
 .fam-all .fall{display:grid;grid-template-columns:1fr 1fr;background:#fff6c9}
 .fam-all .fall i{display:block;overflow:hidden}.fam-all .fall svg{width:100%;height:100%}
 .fam-all{background:#fff6c9}
+.ss-video{position:relative;border-radius:14px;overflow:hidden;background:#000;line-height:0}
+.ss-video video{width:100%;max-height:52vh;display:block;background:#000}
+.ss-video .ss-end{position:absolute;inset:auto 0 12px 0;line-height:1.2}
 
 /* app no iPad: respeita a barra de status e evita o "puxar para recarregar" */
 html,body{overscroll-behavior:none}
@@ -1642,7 +1645,7 @@ SCREENS.flight=()=>{
  ${ui.sleeping?`<p class="center muted">${t('sleeping_txt')}</p>`:''}${fun}
  <div class="row center mt">${btns}</div>`;
 };
-AFTER.flight=()=>{placePlane();if(!ui.landed)startFlight();if(ui.movie&&ui.movie.playing&&!ui.movieLoop){ui.movieLoop=true;}};
+AFTER.flight=()=>{placePlane();if(!ui.landed)startFlight();if(ui.movie&&ui.movie.video){movieVideoSync();if(!ui.movie.done)later(movieTick,250);}if(ui.movie&&ui.movie.playing&&!ui.movieLoop){ui.movieLoop=true;}};
 function startFlight(){
  cancelAnimationFrame(raf);let last=performance.now();
  const step=now=>{
@@ -2027,6 +2030,7 @@ function snapPhoto(){
 
 /* ---- filmes no aviao: 1 hora de filme = 1 minuto de jogo ---- */
 const MOVIES=[
+ {id:'viagem',e:'✈️',d:116,col:'#ff6b8b',side:['🛂','🧳','🌴'],n:['A Viagem Errada','Le Voyage Raté','Chuyến đi nhầm'],video:{pt:'filmes/a-viagem-errada-pt.mp4',fr:'filmes/le-voyage-rate-fr.mp4'},mine:true},
  {id:'dragao',e:'🐉',d:92,col:'#2b2d6e',side:['🔦','⭐','🏰'],n:['O Dragão que Tinha Medo do Escuro','Le Dragon qui avait peur du noir','Chú rồng sợ bóng tối']},
  {id:'sereia',e:'🧜‍♀️',d:105,col:'#1f7fb3',side:['🐠','🐚','🌊'],n:['A Sereia do Lago Azul','La Sirène du lac bleu','Nàng tiên cá hồ xanh']},
  {id:'lua',e:'🚀',d:98,col:'#141640',side:['🌕','👩‍🚀','⭐'],n:['Aventura na Lua','Aventure sur la Lune','Phiêu lưu trên Mặt Trăng']},
@@ -2039,13 +2043,17 @@ function fmtMs(ms){const s=Math.max(0,Math.ceil(ms/1000));return `${Math.floor(s
 function openMovies(){sfx.click();ui.moviePick=true;render();setTimeout(()=>{const el=document.getElementById('seatScreen');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});},60);}
 function moviePanel(tabs){
  if(ui.movie){const m=ui.movie,p=Math.min(1,m.el/m.total);
+  if(m.video)return `<div class="seat-screen" id="seatScreen"><div class="ss-video"><video id="ssVid" src="${m.video}" playsinline controls preload="auto"></video>${m.done?`<div class="ss-end">${t('movie_end')}</div>`:''}</div>
+   <div class="ss-title">🎬 ${esc(m.title)}</div><div class="ss-bar"><div id="ssFill" style="width:${p*100}%"></div></div>
+   <div class="ss-time" id="ssTime">${fmtMs(m.el)} / ${fmtMs(m.total)}</div>
+   <div class="row center">${m.done?'':`<button class="chip-btn" onclick="moviePlayPause()">${m.playing?t('movie_pause'):t('movie_resume')}</button>`}<button class="chip-btn" onclick="movieStop()">${t('movie_stop')}</button></div></div>`;
   return `<div class="seat-screen" id="seatScreen"><div class="ss-scene ${m.playing?'playing':''}" style="background:radial-gradient(circle at 50% 70%,${m.col},#0b0b1e)">
    <div class="ss-side">${m.side.map((e,i)=>`<span style="animation-delay:-${i*1.3}s">${e}</span>`).join('')}</div><div class="ss-main">${m.e}</div>${m.done?`<div class="ss-end">${t('movie_end')}</div>`:''}</div>
    <div class="ss-title">🎬 ${esc(m.title)}</div><div class="ss-bar"><div id="ssFill" style="width:${p*100}%"></div></div>
    <div class="ss-time" id="ssTime">${fmtMs(m.el)} / ${fmtMs(m.total)}</div>
    <div class="row center">${m.done?'':`<button class="chip-btn" onclick="moviePlayPause()">${m.playing?t('movie_pause'):t('movie_resume')}</button>`}<button class="chip-btn" onclick="movieStop()">${t('movie_stop')}</button></div></div>`;}
  return `<div class="seat-screen" id="seatScreen">${tabs||''}<div class="ss-title">🎬 ${t('movie_pick')}</div><p class="ss-hint">${t('movie_hint')}</p>
-  <div class="ss-list">${MOVIES.map(m=>`<button class="ss-item" onclick="startMovie('${m.id}')"><span class="e">${m.e}</span><b>${tx(m.n)}</b><small>${Math.floor(m.d/60)}h${String(m.d%60).padStart(2,'0')}</small></button>`).join('')}</div>
+  <div class="ss-list">${MOVIES.map(m=>`<button class="ss-item" onclick="startMovie('${m.id}')"><span class="e">${m.e}</span><b>${m.mine?'⭐ ':''}${tx(m.n)}</b><small>${Math.floor(m.d/60)}h${String(m.d%60).padStart(2,'0')}</small></button>`).join('')}</div>
   <div class="ss-custom"><b>${t('movie_custom')}</b><input id="mvName" class="name-in" maxlength="40" autocomplete="off" placeholder="${t('movie_name_ph')}" oninput="suggest('mvName','movies','mvSugg')" onkeydown="suggKey(event,'mvName','mvSugg')"><div class="sugg-box" id="mvSugg"></div>
    <div class="row center"><input id="mvH" type="number" min="0" max="5" value="2" class="num-in"> ${t('movie_h')} <input id="mvM" type="number" min="0" max="59" value="0" class="num-in"> ${t('movie_m')}</div>
    <button class="btn green" onclick="startMovie('custom')">${t('movie_play')}</button></div>
@@ -2055,13 +2063,21 @@ function startMovie(id){
  let m;
  if(id==='custom'){const name=(document.getElementById('mvName').value||'').trim()||'🎬';const h=Math.max(0,Math.min(5,parseInt(document.getElementById('mvH').value)||0)),mi=Math.max(0,Math.min(59,parseInt(document.getElementById('mvM').value)||0));
   const d=Math.max(1,h*60+mi);m={title:name,e:'🎬',col:'#8b5cf6',side:['🍿','⭐','🎞️'],d};}
- else{const x=MOVIES.find(v=>v.id===id);m={title:tx(x.n),e:x.e,col:x.col,side:x.side,d:x.d};}
+ else{const x=MOVIES.find(v=>v.id===id);m={title:tx(x.n),e:x.e,col:x.col,side:x.side,d:x.d};if(x.video)m.video=x.video[G.lang]||x.video.pt;}
  ui.moviePick=false;ui.movie=Object.assign(m,{total:m.d*1000,el:0,playing:true,done:false,last:performance.now()});
  sfx.ok();render();movieTick();
 }
+function movieVideoSync(){const m=ui.movie,v=document.getElementById('ssVid');if(!m||!m.video||!v)return;
+ if(!v._bound){v._bound=1;v.addEventListener('loadedmetadata',()=>{if(m.vt&&Math.abs(v.currentTime-m.vt)>.5)v.currentTime=m.vt;});
+  v.addEventListener('play',()=>{if(!m.playing){m.playing=true;}});v.addEventListener('pause',()=>{if(!v.ended&&m.playing){m.playing=false;}});
+  if(m.vt)try{v.currentTime=m.vt;}catch(e){}}
+ if(m.playing&&!m.done&&v.paused){const p=v.play();if(p&&p.catch)p.catch(()=>{m.playing=false;render();});}
+ if(!m.playing&&!v.paused)v.pause();}
 function movieTick(){
  const m=ui.movie;if(!m||ui.screen!=='flight'||m.done)return;
- const now=performance.now();if(m.playing&&!modalOpen)m.el+=now-m.last;m.last=now;
+ const now=performance.now();
+ if(m.video){const v=document.getElementById('ssVid');if(v){movieVideoSync();m.vt=v.currentTime;m.el=v.currentTime*1000;if(v.duration)m.total=v.duration*1000;if(v.ended)m.el=m.total;}m.last=now;}
+ else{if(m.playing&&!modalOpen)m.el+=now-m.last;m.last=now;}
  if(m.el>=m.total){m.el=m.total;m.done=true;m.playing=false;sfx.ding();toast(t('movie_end'));render();return;}
  const f=document.getElementById('ssFill'),tm=document.getElementById('ssTime');
  if(f)f.style.width=(m.el/m.total*100)+'%';if(tm)tm.textContent=`${fmtMs(m.el)} / ${fmtMs(m.total)}`;
