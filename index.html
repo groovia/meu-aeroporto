@@ -462,6 +462,7 @@ button.card:active{transform:translateY(3px) scale(.98)}
 .home-room{cursor:pointer;height:auto;aspect-ratio:16/10;width:min(100%,calc(48vh * 1.6));margin:0 auto}
 .home-room-in{position:absolute;inset:0;container-type:size}
 .home-room .hi{cursor:pointer}
+.home-room .hi[onclick] .hart{animation:pulse 1.6s ease-in-out infinite}
 .home-edit{position:absolute;right:2%;top:3%;z-index:2000;background:rgba(255,255,255,.92);color:var(--ink);font-weight:700;padding:6px 14px;border-radius:999px;box-shadow:0 3px 0 rgba(0,0,0,.12);font-size:1rem}
 
 /* app no iPad: respeita a barra de status e evita o "puxar para recarregar" */
@@ -1422,7 +1423,6 @@ function editMember(id){const m=G.family.find(x=>x.id===id);sfx.click();go('avat
 SCREENS.home=()=>{
  const n=Object.keys(G.stamps).length;
  return `<div class="scene home-scene home-room" onclick="if(!event.target.closest('button')){houseData().room='inicio';save();go('casa');}">${homeRoomHTML()}
-  <button class="deco globe-btn" style="left:3%;bottom:2%;z-index:2000" onclick="go('choose')" aria-label="globo">🌍</button>
   <div class="home-edit">✏️ ${t('h_edit')}</div>
  </div>
  <h2 class="center mt">${t('home_hi',{name:pname()})}</h2>
@@ -2445,6 +2445,8 @@ const FURN={
  luminaria:{vb:'0 0 70 190',d:(c,d)=>`<path d="M10,60 L22,6 L48,6 L60,60Z" fill="${c}" stroke="${d}" stroke-width="4"/><rect x="32" y="60" width="6" height="116" fill="#555"/><ellipse cx="35" cy="182" rx="26" ry="7" fill="#555"/><ellipse cx="35" cy="66" rx="20" ry="5" fill="#fff6b0" opacity=".8"/>`},
  casinha:{vb:'0 0 140 140',d:(c,d)=>`<path d="M10,60 L70,10 L130,60Z" fill="${d}"/><rect x="20" y="58" width="100" height="78" fill="${c}" stroke="${d}" stroke-width="4"/><rect x="58" y="92" width="26" height="44" rx="10" fill="#fff"/><rect x="30" y="70" width="22" height="20" fill="#9fd3ff"/><rect x="90" y="70" width="22" height="20" fill="#9fd3ff"/>`},
  balanco:{vb:'0 0 160 160',d:(c,d)=>`<path d="M10,156 L40,10 L120,10 L150,156" stroke="${d}" stroke-width="8" fill="none"/><line x1="66" y1="12" x2="66" y2="110" stroke="#555" stroke-width="3"/><line x1="94" y1="12" x2="94" y2="110" stroke="#555" stroke-width="3"/><rect x="58" y="108" width="44" height="10" rx="4" fill="${c}"/>`},
+ mapamundi:{vb:'0 0 1060 560',d:(c,d)=>`<rect x="6" y="6" width="1048" height="548" rx="24" fill="${c}" stroke="${d}" stroke-width="12"/><g transform="translate(30,30)"><rect width="1000" height="500" rx="10" fill="#7fc7ef"/>${CONTINENTS}</g>`},
+ globoTerra:{vb:'0 0 160 200',d:(c,d)=>{const gi='gc'+(++hGid);return `<defs><clipPath id="${gi}"><circle cx="80" cy="78" r="64"/></clipPath></defs><path d="M40,170 L120,170 L110,186 L50,186Z" fill="${c}" stroke="${d}" stroke-width="5"/><rect x="74" y="140" width="12" height="32" fill="${d}"/><path d="M14,78 A66,66 0 0 0 146,78" fill="none" stroke="${d}" stroke-width="7"/><circle cx="80" cy="78" r="64" fill="#4aa8ff" stroke="#2b2350" stroke-width="5"/><g clip-path="url(#${gi})"><g transform="translate(-10,30) scale(.2)">${CONTINENTS}</g></g><ellipse cx="58" cy="52" rx="18" ry="10" fill="#fff" opacity=".35"/>`;}},
  piscina:{vb:'0 0 220 60',d:(c,d)=>`<ellipse cx="110" cy="30" rx="106" ry="26" fill="#fff"/><ellipse cx="110" cy="30" rx="96" ry="20" fill="#2fb8e8"/><path d="M40,30 q10,-6 20,0 t20,0 M120,34 q10,-6 20,0 t20,0" stroke="#fff" stroke-width="3" fill="none"/>`},
 };
 // catalogo: f = desenho (com cor), e = emoji; w = largura em % da cena
@@ -2457,6 +2459,7 @@ const HI={
  panela:{e:'🍳',w:7,cat:'cozinha'},chaleira:{e:'🫖',w:7,cat:'cozinha'},bolo:{e:'🎂',w:8,cat:'cozinha'},frutas:{e:'🍎',w:6,cat:'cozinha'},pao:{e:'🥐',w:6,cat:'cozinha'},pizza:{e:'🍕',w:7,cat:'cozinha'},cafe:{e:'☕',w:6,cat:'cozinha'},
  banheira:{e:'🛁',w:26,cat:'banheiro'},vaso:{e:'🚽',w:12,cat:'banheiro'},chuveiro:{e:'🚿',w:12,cat:'banheiro'},espelho:{e:'🪞',w:10,cat:'banheiro'},sabonete:{e:'🧼',w:6,cat:'banheiro'},
  papel:{e:'🧻',w:6,cat:'banheiro'},escova:{e:'🪥',w:6,cat:'banheiro'},patinho:{e:'🦆',w:6,cat:'banheiro'},toalha:{e:'🧺',w:8,cat:'banheiro'},
+ mapamundi:{f:'mapamundi',w:30,cat:'enfeites',c:8},globoTerra:{f:'globoTerra',w:11,cat:'enfeites',c:9},mapa:{e:'🗺️',w:12,cat:'enfeites'},
  planta:{e:'🪴',w:9,cat:'enfeites'},flores:{e:'💐',w:8,cat:'enfeites'},quadro:{e:'🖼️',w:12,cat:'enfeites'},urso:{e:'🧸',w:8,cat:'enfeites'},livros:{e:'📚',w:8,cat:'enfeites'},
  balao:{e:'🎈',w:7,cat:'enfeites'},vela:{e:'🕯️',w:5,cat:'enfeites'},globo:{e:'🌍',w:8,cat:'enfeites'},violao:{e:'🎸',w:9,cat:'enfeites'},gato:{e:'🐱',w:8,cat:'enfeites'},cachorro:{e:'🐶',w:8,cat:'enfeites'},peixe:{e:'🐠',w:7,cat:'enfeites'},
  arcoiris:{e:'🌈',w:14,cat:'enfeites'},estrela:{e:'⭐',w:6,cat:'enfeites'},
@@ -2486,8 +2489,9 @@ function houseData(){
  if(!G.house||!G.house.rooms){G.house={room:'quarto',rooms:JSON.parse(JSON.stringify(H_DEFAULT))};}
  ROOMS.forEach(([r])=>{if(!G.house.rooms[r])G.house.rooms[r]=JSON.parse(JSON.stringify(H_DEFAULT[r]));});
  if(!G.house.rooms.inicio){const ppl=['me',...(G.family||[]).map(m=>m.id)],n=ppl.length;
-  G.house.rooms.inicio={w:8,f:1,items:[{k:'tapete',x:55,y:97,c:5},{k:'planta',x:8,y:92},{k:'sofa',x:20,y:86,c:4},{k:'quadro',x:22,y:36},{k:'estante',x:92,y:84},
-   ...ppl.map((id,i)=>({k:'p:'+id,x:36+i*(52/Math.max(1,n-1||1)),y:97}))]};}
+  G.house.rooms.inicio={w:8,f:1,items:[{k:'tapete',x:55,y:97,c:5},{k:'planta',x:8,y:92},{k:'sofa',x:20,y:86,c:4},{k:'quadro',x:22,y:36},{k:'mapamundi',x:52,y:44},{k:'globoTerra',x:8,y:96},{k:'estante',x:92,y:84},
+   ...ppl.map((id,i)=>({k:'p:'+id,x:36+i*(52/Math.max(1,n-1||1)),y:97}))]};G.house.globe=1;}
+ if(!G.house.globe){G.house.globe=1;G.house.rooms.inicio.items.push({k:'mapamundi',x:52,y:44},{k:'globoTerra',x:8,y:96});}
  return G.house;
 }
 function hRoom(){const h=houseData();return h.rooms[h.room];}
@@ -2592,9 +2596,10 @@ AFTER.casa=()=>{
  sc.addEventListener('pointerup',end);sc.addEventListener('pointercancel',end);
 };
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
-// tela inicial: mostra o quarto que a crianca decorou
+// tela inicial: mostra a pagina inicial decorada; globo e mapa levam para escolher o pais
+const HOME_GO=['globo','globoTerra','mapa','mapamundi'];
 function homeRoomHTML(){const rd=houseData().rooms.inicio;
- return `<div class="home-room-in">${houseBg('inicio',rd)}${rd.items.map((it,i)=>{const onWall=it.y<62;return `<div class="hi ${onWall?'wall':''}" style="left:${it.x}%;top:${it.y}%;width:${hItemW(it).toFixed(2)}cqw;z-index:${['tapete','piscina'].includes(it.k)?i+1:Math.round(it.y*10)+i};--fx:${it.fl?-1:1};pointer-events:none">${onWall?'':'<i class="hshadow"></i>'}<div class="hart">${hItemArt(it)}</div></div>`;}).join('')}</div>`;}
+ return `<div class="home-room-in">${houseBg('inicio',rd)}${rd.items.map((it,i)=>{const onWall=it.y<62;return `<div class="hi ${onWall?'wall':''}" style="left:${it.x}%;top:${it.y}%;width:${hItemW(it).toFixed(2)}cqw;z-index:${['tapete','piscina'].includes(it.k)?i+1:Math.round(it.y*10)+i};--fx:${it.fl?-1:1};pointer-events:${HOME_GO.includes(it.k)?'auto':'none'}" ${HOME_GO.includes(it.k)?`onclick="event.stopPropagation();go('choose')"`:''}>${onWall?'':'<i class="hshadow"></i>'}<div class="hart">${hItemArt(it)}</div></div>`;}).join('')}</div>`;}
 function hRoomName(r){if(r==='inicio')return t('h_inicio');const rd=houseData().rooms[r];if(r==='quarto')return t('h_meu');
  if(r.startsWith('quarto')){if(rd&&rd.owner&&(rd.owner==='me'||(G.family||[]).some(m=>m.id===rd.owner))){const nm=memberName(rd.owner);if(nm&&nm!==t('fam_noname'))return t('h_qof',{name:esc(nm)});}return t('h_qn',{n:r.slice(6)});}
  return t('h_'+r);}
