@@ -439,8 +439,9 @@ button.card:active{transform:translateY(3px) scale(.98)}
 .hi .hshadow{position:absolute;left:8%;right:8%;bottom:-1.2cqw;height:2.4cqw;border-radius:50%;background:radial-gradient(rgba(0,0,0,.32),rgba(0,0,0,0) 70%)}
 .hi.sel .hart{outline:3px dashed var(--accent);outline-offset:4px;border-radius:8px}
 .htools,.hcats{flex-wrap:wrap;justify-content:center}
-.hrooms{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding-bottom:6px;-webkit-overflow-scrolling:touch}
-.hrooms .chip-btn{flex:0 0 auto;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.hrooms,.hbeds{flex-wrap:wrap;justify-content:center;margin:6px 0}
+.hbeds{background:rgba(255,255,255,.6);border-radius:18px;padding:6px}
+.hrooms .chip-btn,.hbeds .chip-btn{white-space:nowrap;display:flex;align-items:center;gap:6px}
 .hown{display:inline-block;width:28px;height:28px;border-radius:50%;overflow:hidden;background:#fff}.hown svg{width:100%;height:100%}
 .hnav{display:flex;justify-content:space-between;gap:10px;margin:4px 0 6px}
 .hnav .btn{min-height:46px;padding:8px 18px;font-size:1.05rem}
@@ -2414,7 +2415,7 @@ Object.assign(S,{
  h_yes:["Sim, tirar tudo","Oui, tout enlever","Có, bỏ hết"],
  h_sel:["Objeto escolhido:","Objet choisi :","Đồ đã chọn:"],
  h_meu:["Meu quarto","Ma chambre","Phòng của tớ"],h_qn:["Quarto {n}","Chambre {n}","Phòng {n}"],h_qof:["Quarto de {name}","Chambre de {name}","Phòng của {name}"],
- h_owner:["De quem é?","À qui ?","Của ai?"],h_nobody:["Ninguém","Personne","Không ai"],h_back:["Voltar","Retour","Quay lại"],h_edit:["Toque para decorar","Touche pour décorer","Chạm để trang trí"],h_travel:["Viajar","Voyager","Đi du lịch"],h_items:["Objetos","Objets","Đồ vật"]
+ h_owner:["De quem é?","À qui ?","Của ai?"],h_nobody:["Ninguém","Personne","Không ai"],h_back:["Voltar","Retour","Quay lại"],h_edit:["Toque para decorar","Touche pour décorer","Chạm để trang trí"],h_quartos:["Quartos","Chambres","Phòng ngủ"],h_travel:["Viajar","Voyager","Đi du lịch"],h_items:["Objetos","Objets","Đồ vật"]
 });
 const ROOMS=[['quarto','🛏️'],['quarto2','🛏️'],['quarto3','🛏️'],['quarto4','🛏️'],['quarto5','🛏️'],['cozinha','🍳'],['banheiro','🛁'],['sala','🛋️'],['jardim','🌳']];
 const H_WALLS=[{c:'#ffd6e7'},{c:'#cfe8ff'},{c:'#d8f5d0'},{c:'#fff3b0'},{c:'#e6dcff'},{c:'#ffffff'},{c:'#ffb3a7'},
@@ -2554,7 +2555,8 @@ SCREENS.casa=()=>{
   <button class="chip-btn" onclick="hDel()" aria-label="tirar">🗑️</button></div>`:'';
  return `<div class="house-top">
   <div class="hnav"><button class="btn ghost hback" onclick="leaveToHome()">⬅️ ${t('h_back')}</button><button class="btn blue htravel" onclick="go('choose')">🌍 ${t('h_travel')}</button></div>
-  <div class="tabs hrooms">${ROOMS.map(([r,e])=>{const o=r.startsWith('quarto')&&h.rooms[r]&&h.rooms[r].owner;return `<button class="chip-btn ${h.room===r?'on':''}" onclick="hRoomGo('${r}')">${o?`<span class="hown">${avatarSVG(memberLook(o),{head:true})}</span>`:e} ${hRoomName(r)}</button>`;}).join('')}</div>
+  <div class="tabs hrooms">${[['quarto','🛏️'],...ROOMS.filter(([r])=>!r.startsWith('quarto'))].map(([r,e])=>{const on=r==='quarto'?h.room.startsWith('quarto'):h.room===r;return `<button class="chip-btn ${on?'on':''}" onclick="hRoomGo('${r==='quarto'&&h.room.startsWith('quarto')?h.room:r}')">${e} ${r==='quarto'?t('h_quartos'):t('h_'+r)}</button>`;}).join('')}</div>
+  ${h.room.startsWith('quarto')?`<div class="tabs hbeds">${ROOMS.filter(([r])=>r.startsWith('quarto')).map(([r,e])=>{const o=h.rooms[r]&&h.rooms[r].owner;return `<button class="chip-btn ${h.room===r?'on':''}" onclick="hRoomGo('${r}')">${o?`<span class="hown">${avatarSVG(memberLook(o),{head:true})}</span>`:e} ${hRoomName(r)}</button>`;}).join('')}</div>`:''}
   <div class="house-scene" id="hscene">${houseBg(h.room,rd)}${rd.items.map(hItemHTML).join('')}</div>
   ${selBar||`<p class="center muted small hhint">${t('h_hint')}</p>`}
  </div>
