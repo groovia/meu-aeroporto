@@ -1626,7 +1626,7 @@ SCREENS.flight=()=>{
  const ret=ui.returning,c=COUNTRIES[T.c],first=T.cls==='first';
  const title=ui.landed?(ret?t('fl_landed_home'):t('fl_landed',{city:tx(c.city)})):(ret?t('fl_home'):t('fl_title',{dest:tx(c.dest)}));
  const btns=ui.landed?`<button class="btn big green" onclick="${ret?"go('summary')":"go('arrival',{step:0})"}">${t('get_off')}</button>`
-  :`<button class="btn ${ui.sleeping?'yellow':'purple'}" onclick="toggleSleep()">${ui.sleeping?t('wake_btn'):t('sleep_btn')}</button><button class="btn ghost" onclick="skipFlight()">${t('skip')}</button>`;
+  :`<button class="btn ${ui.fpaused?'green':'yellow'}" onclick="toggleFlightPause()">${ui.fpaused?t('fl_resume'):t('fl_pause')}</button><button class="btn ${ui.sleeping?'yellow':'purple'}" onclick="toggleSleep()">${ui.sleeping?t('wake_btn'):t('sleep_btn')}</button><button class="btn ghost" onclick="skipFlight()">${t('skip')}</button>`;
  const fun=ui.landed||ui.sleeping?'':`<div class="row center mt fl-fun">${['fl_movie','fl_game','fl_window','fl_music'].map(k=>`<button class="chip-btn" onclick="${k==='fl_movie'?"openSeat('movies')":k==='fl_game'?"openSeat('games')":`sfx.click();toast(t('${k}_t'))`}">${t(k)}</button>`).join('')}</div>`;
  return `<h2 class="center">${ui.landed?'🛬':'✈️'} ${title}</h2>${ui.landed?'':`<p class="center fl-left" id="flLeft"></p>`}
  <div class="mapbox ${ui.sleeping?'night':''}" id="mapbox">${mapSVG(ret)}</div>
@@ -1651,9 +1651,9 @@ function startFlight(){
   const dur=flightMs();
   // com filme passando, o aviao so pousa quando o filme acabar
   const cap=(ui.movie&&!ui.movie.done)||(ui.game&&!ui.game.done)?0.995:1;
-  if(!modalOpen&&ui.fp<cap)ui.fp=Math.min(cap,ui.fp+dt/(ui.sleeping?dur/5:dur));
+  if(!modalOpen&&!ui.fpaused&&ui.fp<cap)ui.fp=Math.min(cap,ui.fp+dt/(ui.sleeping?dur/5:dur));
   placePlane();
-  const fl=document.getElementById('flLeft');if(fl&&ui.fp>=0.995&&((ui.movie&&!ui.movie.done)||(ui.game&&!ui.game.done)))fl.textContent=t('movie_wait');else if(fl){const s=Math.ceil((1-ui.fp)*(ui.sleeping?dur/5:dur)/1000);fl.textContent='⏱️ '+t('fl_left',{t:`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`});}
+  const fl=document.getElementById('flLeft');if(fl&&ui.fpaused)fl.textContent=t('fl_paused');else if(fl&&ui.fp>=0.995&&((ui.movie&&!ui.movie.done)||(ui.game&&!ui.game.done)))fl.textContent=t('movie_wait');else if(fl){const s=Math.ceil((1-ui.fp)*(ui.sleeping?dur/5:dur)/1000);fl.textContent='⏱️ '+t('fl_left',{t:`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`});}
   if(ui.fp>=.35&&!ui.snackDone&&!modalOpen&&!ui.sleeping)snackModal();
   if(ui.fp>=.72&&!ui.drinkDone&&!modalOpen&&!ui.sleeping)drinkModal();
   if(ui.fp>=1&&!ui.landed){landed();return;}
@@ -1680,7 +1680,8 @@ function snackModal(){
  modal(`<div class="big">🍽️</div><h2>${t('fl_snack')}</h2><div class="row center">${list.map(s=>`<button class="card" style="min-width:110px" onclick="pickSnack('${s.e}')"><div class="e">${s.e}</div><div class="n">${tx(s.n)}</div></button>`).join('')}</div>`);
 }
 function pickSnack(e){ui.snackDone=true;closeModal();floaty(e);toast(t('fl_yum'));sfx.ok();}
-function skipFlight(){ui.fp=1;ui.snackDone=true;ui.drinkDone=true;}
+function toggleFlightPause(){ui.fpaused=!ui.fpaused;sfx.click();render();}
+function skipFlight(){ui.fpaused=false;ui.fp=1;ui.snackDone=true;ui.drinkDone=true;}
 // voo mais longo quanto mais longe: de 25 segundos (Franca) a uns 75 (Australia)
 // voo de 1 minuto (Franca) a 3 minutos (Japao, Australia)
 function flightMs(){const c=COUNTRIES[T.c];return Math.min(180000,60000+Math.hypot(c.pos.x-HOME.x,c.pos.y-HOME.y)*250);}
@@ -2407,7 +2408,7 @@ function polaroid(ph,i){
 function askReset(){sfx.click();modal(`<div class="big">⚠️</div><p style="font-size:1.15rem">${t('confirm_reset')}</p><div class="row center mt"><button class="btn ghost" onclick="closeModal()">${t('cancel')}</button><button class="btn" onclick="doReset()">${t('yes_reset')}</button></div>`);}
 function doReset(){const lang=G.lang;try{localStorage.removeItem(SAVE_KEY);}catch(e){}G=JSON.parse(JSON.stringify(DEF));G.lang=lang;save();T=null;go('title');}
 
-Object.assign(S,{crew_all:["Todos","Tous","Tất cả"]});
+Object.assign(S,{fl_pause:["⏸️ Pausar o voo","⏸️ Mettre le vol en pause","⏸️ Tạm dừng chuyến bay"],fl_resume:["▶️ Continuar o voo","▶️ Reprendre le vol","▶️ Tiếp tục bay"],fl_paused:["⏸️ Voo pausado. Escolha seu filme com calma!","⏸️ Vol en pause. Choisis ton film tranquillement !","⏸️ Đang tạm dừng. Cứ thong thả chọn phim nhé!"],crew_all:["Todos","Tous","Tất cả"]});
 /* ============ MINHA CASA (decorar os comodos) ============ */
 Object.assign(S,{
  house:["Minha casa","Ma maison","Nhà của tớ"],
