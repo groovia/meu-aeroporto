@@ -426,6 +426,31 @@ button.card:active{transform:translateY(3px) scale(.98)}
 @keyframes zzz{0%{opacity:0;transform:translate(0,10px) scale(.6)}30%{opacity:1}100%{opacity:0;transform:translate(30px,-40px) scale(1.2)}}
 .shake{animation:shake .4s}
 
+/* minha casa */
+.house-top{position:sticky;top:0;z-index:5;background:var(--bg,#eaf6ff);padding-bottom:6px}
+.house-scene{position:relative;width:100%;max-width:980px;margin:0 auto;aspect-ratio:16/10;max-height:58vh;border-radius:24px;overflow:hidden;container-type:size;touch-action:none;box-shadow:0 8px 0 rgba(43,35,80,.18),inset 0 0 0 4px #fff}
+@supports not (container-type:size){.house-scene{container-type:inline-size}}
+.house-bg{position:absolute;inset:0;width:100%;height:100%}
+.hi{position:absolute;transform:translate(-50%,-100%);touch-action:none;cursor:grab;line-height:0}
+.hi .hart{transform:scaleX(var(--fx,1));filter:drop-shadow(0 .5cqw .5cqw rgba(0,0,0,.22))}
+.hi.wall .hart{filter:drop-shadow(0 .3cqw .3cqw rgba(0,0,0,.18))}
+.hi svg{width:100%;height:auto;display:block}
+.hi .hemo{display:block;text-align:center;line-height:1}
+.hi .hshadow{position:absolute;left:8%;right:8%;bottom:-1.2cqw;height:2.4cqw;border-radius:50%;background:radial-gradient(rgba(0,0,0,.32),rgba(0,0,0,0) 70%)}
+.hi.sel .hart{outline:3px dashed var(--accent);outline-offset:4px;border-radius:8px}
+.hrooms,.htools,.hcats{flex-wrap:wrap;justify-content:center}
+.htools .sp{flex:1}
+.hsel-bar{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.hhint{margin:10px 0 0}
+.swatches{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:10px 0 20px}
+.hsw{width:64px;height:64px;border-radius:16px;border:4px solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.15);font-size:1.4rem;color:var(--ink)}
+.hsw.on{outline:4px solid var(--ink);outline-offset:2px}
+.hcat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin:8px 0 24px}
+.hcat-item{aspect-ratio:1;border:0;background:#fff;border-radius:18px;box-shadow:0 4px 0 rgba(0,0,0,.1);display:flex;align-items:center;justify-content:center;padding:10px;cursor:pointer}
+.hcat-item svg{width:100%;height:100%}
+.hcat-item span{font-size:2.6rem;line-height:1}
+.hcat-item.person svg{width:90%;height:90%}
+
 /* app no iPad: respeita a barra de status e evita o "puxar para recarregar" */
 html,body{overscroll-behavior:none}
 @media (display-mode: standalone), (display-mode: fullscreen){#app{padding-top:max(10px,env(safe-area-inset-top));padding-bottom:max(28px,env(safe-area-inset-bottom))}}
@@ -1393,6 +1418,7 @@ SCREENS.home=()=>{
   <button class="card" onclick="go('passport',{ptab:'pp'})"><div class="e">🛂</div><div class="n">${t('my_passport')}</div><div class="p">${t('stamps_n',{n,total:Object.keys(COUNTRIES).length})}</div></button>
   <button class="card" onclick="go('avatar',{who:'me',draft:normPlayer(G.player)})"><div class="e">🎨</div><div class="n">${t('change_look')}</div></button>
   <button class="card" onclick="go('family')"><div class="e">👨‍👩‍👧‍👦</div><div class="n">${t('family')}</div></button>
+  <button class="card" onclick="go('casa')"><div class="e">🏠</div><div class="n">${t('house')}</div><div class="p">${t('house_p')}</div></button>
   <div class="card"><div class="e">🐷</div><div class="n">${t('piggy')}</div><div class="p">🪙 ${G.piggy}</div></div>
  </div>`;
 };
@@ -2360,6 +2386,198 @@ function polaroid(ph,i){
 }
 function askReset(){sfx.click();modal(`<div class="big">⚠️</div><p style="font-size:1.15rem">${t('confirm_reset')}</p><div class="row center mt"><button class="btn ghost" onclick="closeModal()">${t('cancel')}</button><button class="btn" onclick="doReset()">${t('yes_reset')}</button></div>`);}
 function doReset(){const lang=G.lang;try{localStorage.removeItem(SAVE_KEY);}catch(e){}G=JSON.parse(JSON.stringify(DEF));G.lang=lang;save();T=null;go('title');}
+
+/* ============ MINHA CASA (decorar os comodos) ============ */
+Object.assign(S,{
+ house:["Minha casa","Ma maison","Nhà của tớ"],
+ house_p:["Decore cada cômodo","Décore chaque pièce","Trang trí từng phòng"],
+ h_quarto:["Quarto","Chambre","Phòng ngủ"],h_cozinha:["Cozinha","Cuisine","Nhà bếp"],h_banheiro:["Banheiro","Salle de bain","Phòng tắm"],
+ h_sala:["Sala","Salon","Phòng khách"],h_jardim:["Jardim","Jardin","Vườn"],
+ h_wall:["Parede","Mur","Tường"],h_sky:["Céu","Ciel","Bầu trời"],h_floor:["Chão","Sol","Sàn"],
+ hc_moveis:["Móveis","Meubles","Nội thất"],hc_cozinha:["Cozinha","Cuisine","Nhà bếp"],hc_banheiro:["Banheiro","Salle de bain","Phòng tắm"],
+ hc_enfeites:["Enfeites","Déco","Trang trí"],hc_menina:["Menina","Fille","Bé gái"],hc_menino:["Menino","Garçon","Bé trai"],
+ hc_jardim:["Jardim","Jardin","Vườn"],hc_pessoas:["Pessoas","Personnes","Mọi người"],
+ h_hint:["Toque num objeto para colocar. Arraste para mudar de lugar.","Touche un objet pour le poser. Fais-le glisser pour le déplacer.","Chạm vào đồ vật để đặt. Kéo để đổi chỗ."],
+ h_clear:["Esvaziar o cômodo","Vider la pièce","Dọn trống phòng"],
+ h_clear_q:["Tirar tudo deste cômodo?","Tout enlever de cette pièce ?","Bỏ hết đồ trong phòng này?"],
+ h_yes:["Sim, tirar tudo","Oui, tout enlever","Có, bỏ hết"],
+ h_sel:["Objeto escolhido:","Objet choisi :","Đồ đã chọn:"],h_items:["Objetos","Objets","Đồ vật"]
+});
+const ROOMS=[['quarto','🛏️'],['cozinha','🍳'],['banheiro','🛁'],['sala','🛋️'],['jardim','🌳']];
+const H_WALLS=[{c:'#ffd6e7'},{c:'#cfe8ff'},{c:'#d8f5d0'},{c:'#fff3b0'},{c:'#e6dcff'},{c:'#ffffff'},{c:'#ffb3a7'},
+ {c:'#ffd6e7',p:'heart'},{c:'#cfe8ff',p:'star'},{c:'#fff3b0',p:'stripe'},{c:'#d8f5d0',p:'dot'},{c:'#e6dcff',p:'star'},{c:'#2b2f6b',p:'star'}];
+const H_FLOORS=[{c:'#c8915a',p:'wood'},{c:'#e9d7b8',p:'wood'},{c:'#8a5a34',p:'wood'},{c:'#ffffff',p:'tile'},{c:'#9fd3ff',p:'tile'},{c:'#b9b1a8',p:'tile'},
+ {c:'#ff9ec4'},{c:'#7fb0ff'},{c:'#c7a6ff'},{c:'#8fd18b',p:'grass'},{c:'#e8d39a',p:'sand'}];
+const H_COLS=['#ff6b8b','#ff9ec4','#c7a6ff','#8b5cf6','#4d7cfe','#7fb0ff','#22c3d6','#2fc488','#ffc233','#ff8c42','#ffffff','#6b6b78'];
+// desenhos dos moveis: viewBox e desenho com a cor escolhida (c) e a sombra (d)
+const WOOD='#a8763f',WOODD='#6b4426';
+const FURN={
+ cama:{vb:'0 0 200 120',d:(c,d)=>`<rect x="8" y="8" width="34" height="104" rx="10" fill="${WOOD}" stroke="${WOODD}" stroke-width="4"/><rect x="20" y="62" width="174" height="34" rx="8" fill="#fff" stroke="#ccc" stroke-width="3"/><ellipse cx="52" cy="60" rx="22" ry="11" fill="#fff" stroke="#ddd" stroke-width="3"/><rect x="74" y="54" width="120" height="44" rx="10" fill="${c}" stroke="${d}" stroke-width="4"/><path d="M80,70 H188 M80,84 H188" stroke="${d}" stroke-width="3" opacity=".5"/><rect x="24" y="96" width="10" height="20" fill="${WOODD}"/><rect x="180" y="96" width="10" height="20" fill="${WOODD}"/>`},
+ beliche:{vb:'0 0 200 210',d:(c,d)=>`<rect x="6" y="6" width="12" height="200" fill="${WOOD}"/><rect x="182" y="6" width="12" height="200" fill="${WOOD}"/><rect x="18" y="60" width="164" height="22" rx="6" fill="${c}" stroke="${d}" stroke-width="4"/><ellipse cx="44" cy="56" rx="20" ry="9" fill="#fff"/><rect x="18" y="160" width="164" height="22" rx="6" fill="${c}" stroke="${d}" stroke-width="4"/><ellipse cx="44" cy="156" rx="20" ry="9" fill="#fff"/><rect x="18" y="82" width="164" height="8" fill="${WOODD}"/><rect x="18" y="182" width="164" height="8" fill="${WOODD}"/>${[0,1,2,3].map(i=>`<rect x="150" y="${92+i*16}" width="30" height="5" fill="${WOODD}"/>`).join('')}`},
+ sofa:{vb:'0 0 200 110',d:(c,d)=>`<rect x="20" y="10" width="160" height="60" rx="18" fill="${c}" stroke="${d}" stroke-width="4"/><rect x="6" y="40" width="34" height="56" rx="14" fill="${d}"/><rect x="160" y="40" width="34" height="56" rx="14" fill="${d}"/><rect x="34" y="56" width="132" height="34" rx="10" fill="${c}" stroke="${d}" stroke-width="4"/><line x1="100" y1="58" x2="100" y2="88" stroke="${d}" stroke-width="3"/><rect x="16" y="96" width="10" height="12" fill="#444"/><rect x="174" y="96" width="10" height="12" fill="#444"/>`},
+ poltrona:{vb:'0 0 120 110',d:(c,d)=>`<rect x="18" y="8" width="84" height="62" rx="18" fill="${c}" stroke="${d}" stroke-width="4"/><rect x="4" y="40" width="28" height="56" rx="12" fill="${d}"/><rect x="88" y="40" width="28" height="56" rx="12" fill="${d}"/><rect x="28" y="58" width="64" height="30" rx="10" fill="${c}" stroke="${d}" stroke-width="4"/><rect x="14" y="96" width="8" height="12" fill="#444"/><rect x="98" y="96" width="8" height="12" fill="#444"/>`},
+ armario:{vb:'0 0 120 200',d:(c,d)=>`<rect x="6" y="6" width="108" height="184" rx="8" fill="${c}" stroke="${d}" stroke-width="5"/><line x1="60" y1="10" x2="60" y2="186" stroke="${d}" stroke-width="4"/><circle cx="50" cy="100" r="5" fill="${d}"/><circle cx="70" cy="100" r="5" fill="${d}"/><rect x="14" y="190" width="10" height="8" fill="${d}"/><rect x="96" y="190" width="10" height="8" fill="${d}"/>`},
+ comoda:{vb:'0 0 140 110',d:(c,d)=>`<rect x="6" y="6" width="128" height="92" rx="8" fill="${c}" stroke="${d}" stroke-width="5"/>${[0,1,2].map(i=>`<rect x="16" y="${14+i*28}" width="108" height="22" rx="5" fill="none" stroke="${d}" stroke-width="3"/><circle cx="70" cy="${25+i*28}" r="4" fill="${d}"/>`).join('')}<rect x="14" y="98" width="10" height="10" fill="${d}"/><rect x="116" y="98" width="10" height="10" fill="${d}"/>`},
+ estante:{vb:'0 0 140 190',d:(c,d)=>{const bk=['#ff6b8b','#4d7cfe','#2fc488','#ffc233','#8b5cf6','#ff8c42'];let b='';for(let r=0;r<3;r++)for(let i=0;i<6;i++)b+=`<rect x="${16+i*18}" y="${22+r*56+(i%3)*4}" width="14" height="${40-(i%3)*4}" rx="2" fill="${bk[(i+r)%6]}"/>`;return `<rect x="6" y="6" width="128" height="180" rx="6" fill="${c}" stroke="${d}" stroke-width="5"/><rect x="12" y="12" width="116" height="168" fill="#fff8ee"/>${b}${[0,1,2].map(r=>`<rect x="12" y="${62+r*56}" width="116" height="6" fill="${d}"/>`).join('')}`;}},
+ mesa:{vb:'0 0 200 100',d:(c,d)=>`<rect x="6" y="10" width="188" height="16" rx="6" fill="${c}" stroke="${d}" stroke-width="4"/><rect x="20" y="26" width="12" height="70" fill="${d}"/><rect x="168" y="26" width="12" height="70" fill="${d}"/>`},
+ cadeira:{vb:'0 0 80 130',d:(c,d)=>`<rect x="10" y="6" width="14" height="120" rx="4" fill="${d}"/><rect x="10" y="6" width="54" height="40" rx="8" fill="${c}" stroke="${d}" stroke-width="4"/><rect x="6" y="66" width="68" height="14" rx="5" fill="${c}" stroke="${d}" stroke-width="4"/><rect x="60" y="80" width="10" height="46" fill="${d}"/>`},
+ escrivaninha:{vb:'0 0 180 120',d:(c,d)=>`<rect x="6" y="30" width="168" height="14" rx="5" fill="${c}" stroke="${d}" stroke-width="4"/><rect x="118" y="44" width="52" height="72" rx="4" fill="${c}" stroke="${d}" stroke-width="4"/><line x1="122" y1="80" x2="166" y2="80" stroke="${d}" stroke-width="3"/><rect x="14" y="44" width="10" height="72" fill="${d}"/><rect x="30" y="6" width="34" height="24" rx="3" fill="#2b2350"/><rect x="34" y="10" width="26" height="16" fill="#9fd3ff"/><path d="M140,30 L140,8 L156,2" stroke="#444" stroke-width="4" fill="none"/><path d="M150,0 L168,6 L160,16Z" fill="#ffc233"/>`},
+ penteadeira:{vb:'0 0 160 200',d:(c,d)=>`<ellipse cx="80" cy="58" rx="46" ry="54" fill="#dff3ff" stroke="${c}" stroke-width="10"/><path d="M58,40 L74,28 M66,58 L92,36" stroke="#fff" stroke-width="5"/><rect x="8" y="112" width="144" height="18" rx="6" fill="${c}" stroke="${d}" stroke-width="4"/><rect x="18" y="130" width="40" height="44" rx="5" fill="${c}" stroke="${d}" stroke-width="4"/><rect x="102" y="130" width="40" height="44" rx="5" fill="${c}" stroke="${d}" stroke-width="4"/><rect x="20" y="174" width="8" height="24" fill="${d}"/><rect x="132" y="174" width="8" height="24" fill="${d}"/><circle cx="120" cy="104" r="7" fill="#ff6b8b"/><rect x="34" y="98" width="10" height="14" rx="3" fill="#8b5cf6"/>`},
+ tapete:{vb:'0 0 200 40',d:(c,d)=>`<ellipse cx="100" cy="20" rx="96" ry="17" fill="${c}" stroke="${d}" stroke-width="4"/><ellipse cx="100" cy="20" rx="70" ry="11" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/>`},
+ geladeira:{vb:'0 0 100 200',d:(c,d)=>`<rect x="6" y="6" width="88" height="188" rx="12" fill="${c}" stroke="${d}" stroke-width="5"/><line x1="8" y1="70" x2="92" y2="70" stroke="${d}" stroke-width="4"/><rect x="76" y="24" width="7" height="30" rx="3" fill="${d}"/><rect x="76" y="86" width="7" height="40" rx="3" fill="${d}"/><circle cx="30" cy="40" r="6" fill="#ff6b8b"/><rect x="40" y="96" width="16" height="12" fill="#ffc233"/>`},
+ fogao:{vb:'0 0 140 140',d:(c,d)=>`<rect x="6" y="20" width="128" height="114" rx="8" fill="${c}" stroke="${d}" stroke-width="5"/><rect x="6" y="6" width="128" height="16" rx="4" fill="#555"/>${[30,62,94].map(x=>`<circle cx="${x+8}" cy="34" r="5" fill="#333"/>`).join('')}<rect x="20" y="50" width="100" height="70" rx="6" fill="#333"/><rect x="30" y="60" width="80" height="44" rx="4" fill="#ff8c42" opacity=".6"/><rect x="40" y="52" width="60" height="5" rx="2" fill="#bbb"/>`},
+ pia:{vb:'0 0 200 140',d:(c,d)=>`<rect x="6" y="40" width="188" height="96" rx="6" fill="${c}" stroke="${d}" stroke-width="5"/><rect x="2" y="30" width="196" height="16" rx="5" fill="#d9dde3" stroke="#9aa0ad" stroke-width="3"/><rect x="60" y="32" width="80" height="10" rx="4" fill="#9fd3ff"/><path d="M100,32 L100,8 L120,8 L120,16" stroke="#9aa0ad" stroke-width="7" fill="none" stroke-linecap="round"/><line x1="100" y1="52" x2="100" y2="128" stroke="${d}" stroke-width="4"/><circle cx="90" cy="88" r="4" fill="${d}"/><circle cx="110" cy="88" r="4" fill="${d}"/>`},
+ luminaria:{vb:'0 0 70 190',d:(c,d)=>`<path d="M10,60 L22,6 L48,6 L60,60Z" fill="${c}" stroke="${d}" stroke-width="4"/><rect x="32" y="60" width="6" height="116" fill="#555"/><ellipse cx="35" cy="182" rx="26" ry="7" fill="#555"/><ellipse cx="35" cy="66" rx="20" ry="5" fill="#fff6b0" opacity=".8"/>`},
+ casinha:{vb:'0 0 140 140',d:(c,d)=>`<path d="M10,60 L70,10 L130,60Z" fill="${d}"/><rect x="20" y="58" width="100" height="78" fill="${c}" stroke="${d}" stroke-width="4"/><rect x="58" y="92" width="26" height="44" rx="10" fill="#fff"/><rect x="30" y="70" width="22" height="20" fill="#9fd3ff"/><rect x="90" y="70" width="22" height="20" fill="#9fd3ff"/>`},
+ balanco:{vb:'0 0 160 160',d:(c,d)=>`<path d="M10,156 L40,10 L120,10 L150,156" stroke="${d}" stroke-width="8" fill="none"/><line x1="66" y1="12" x2="66" y2="110" stroke="#555" stroke-width="3"/><line x1="94" y1="12" x2="94" y2="110" stroke="#555" stroke-width="3"/><rect x="58" y="108" width="44" height="10" rx="4" fill="${c}"/>`},
+ piscina:{vb:'0 0 220 60',d:(c,d)=>`<ellipse cx="110" cy="30" rx="106" ry="26" fill="#fff"/><ellipse cx="110" cy="30" rx="96" ry="20" fill="#2fb8e8"/><path d="M40,30 q10,-6 20,0 t20,0 M120,34 q10,-6 20,0 t20,0" stroke="#fff" stroke-width="3" fill="none"/>`},
+};
+// catalogo: f = desenho (com cor), e = emoji; w = largura em % da cena
+const HI={
+ cama:{f:'cama',w:30,cat:'moveis',c:0},beliche:{f:'beliche',w:24,cat:'moveis',c:4},sofa:{f:'sofa',w:30,cat:'moveis',c:5},poltrona:{f:'poltrona',w:15,cat:'moveis',c:9},
+ armario:{f:'armario',w:15,cat:'moveis',c:10},comoda:{f:'comoda',w:16,cat:'moveis',c:8},estante:{f:'estante',w:16,cat:'moveis',c:10},mesa:{f:'mesa',w:26,cat:'moveis',c:9},
+ cadeira:{f:'cadeira',w:8,cat:'moveis',c:4},escrivaninha:{f:'escrivaninha',w:24,cat:'moveis',c:10},tapete:{f:'tapete',w:34,cat:'moveis',c:2},luminaria:{f:'luminaria',w:6,cat:'moveis',c:8},
+ tv:{e:'📺',w:13,cat:'moveis'},relogio:{e:'🕰️',w:8,cat:'moveis'},
+ geladeira:{f:'geladeira',w:12,cat:'cozinha',c:10},fogao:{f:'fogao',w:15,cat:'cozinha',c:10},pia:{f:'pia',w:24,cat:'cozinha',c:6},
+ panela:{e:'🍳',w:7,cat:'cozinha'},chaleira:{e:'🫖',w:7,cat:'cozinha'},bolo:{e:'🎂',w:8,cat:'cozinha'},frutas:{e:'🍎',w:6,cat:'cozinha'},pao:{e:'🥐',w:6,cat:'cozinha'},pizza:{e:'🍕',w:7,cat:'cozinha'},cafe:{e:'☕',w:6,cat:'cozinha'},
+ banheira:{e:'🛁',w:26,cat:'banheiro'},vaso:{e:'🚽',w:12,cat:'banheiro'},chuveiro:{e:'🚿',w:12,cat:'banheiro'},espelho:{e:'🪞',w:10,cat:'banheiro'},sabonete:{e:'🧼',w:6,cat:'banheiro'},
+ papel:{e:'🧻',w:6,cat:'banheiro'},escova:{e:'🪥',w:6,cat:'banheiro'},patinho:{e:'🦆',w:6,cat:'banheiro'},toalha:{e:'🧺',w:8,cat:'banheiro'},
+ planta:{e:'🪴',w:9,cat:'enfeites'},flores:{e:'💐',w:8,cat:'enfeites'},quadro:{e:'🖼️',w:12,cat:'enfeites'},urso:{e:'🧸',w:8,cat:'enfeites'},livros:{e:'📚',w:8,cat:'enfeites'},
+ balao:{e:'🎈',w:7,cat:'enfeites'},vela:{e:'🕯️',w:5,cat:'enfeites'},globo:{e:'🌍',w:8,cat:'enfeites'},violao:{e:'🎸',w:9,cat:'enfeites'},gato:{e:'🐱',w:8,cat:'enfeites'},cachorro:{e:'🐶',w:8,cat:'enfeites'},peixe:{e:'🐠',w:7,cat:'enfeites'},
+ arcoiris:{e:'🌈',w:14,cat:'enfeites'},estrela:{e:'⭐',w:6,cat:'enfeites'},
+ cama_rosa:{f:'cama',w:30,cat:'menina',c:1},penteadeira:{f:'penteadeira',w:16,cat:'menina',c:1},casinha:{f:'casinha',w:14,cat:'menina',c:1},unicornio:{e:'🦄',w:10,cat:'menina'},
+ coroa:{e:'👑',w:7,cat:'menina'},laco:{e:'🎀',w:7,cat:'menina'},bale:{e:'🩰',w:7,cat:'menina'},coracao:{e:'💖',w:7,cat:'menina'},flor:{e:'🌸',w:7,cat:'menina'},
+ coelho:{e:'🐰',w:8,cat:'menina'},fada:{e:'🧚',w:9,cat:'menina'},vestido:{e:'👗',w:8,cat:'menina'},boneca:{e:'🪆',w:7,cat:'menina'},
+ cama_azul:{f:'cama',w:30,cat:'menino',c:4},bola:{e:'⚽',w:7,cat:'menino'},basquete:{e:'🏀',w:7,cat:'menino'},carrinho:{e:'🚗',w:10,cat:'menino'},corrida:{e:'🏎️',w:11,cat:'menino'},
+ foguete:{e:'🚀',w:9,cat:'menino'},dino:{e:'🦖',w:10,cat:'menino'},robo:{e:'🤖',w:9,cat:'menino'},videogame:{e:'🎮',w:8,cat:'menino'},skate:{e:'🛹',w:10,cat:'menino'},
+ trem:{e:'🚂',w:11,cat:'menino'},aviao:{e:'✈️',w:10,cat:'menino'},
+ arvore:{e:'🌳',w:26,cat:'jardim'},pinheiro:{e:'🌲',w:20,cat:'jardim'},palmeira:{e:'🌴',w:22,cat:'jardim'},tulipa:{e:'🌷',w:7,cat:'jardim'},girassol:{e:'🌻',w:8,cat:'jardim'},
+ escorrega:{e:'🛝',w:20,cat:'jardim'},balanco:{f:'balanco',w:18,cat:'jardim',c:0},piscina:{f:'piscina',w:40,cat:'jardim',c:0},chafariz:{e:'⛲',w:16,cat:'jardim'},
+ guarda_sol:{e:'⛱️',w:14,cat:'jardim'},cogumelo:{e:'🍄',w:7,cat:'jardim'},passaro:{e:'🐦',w:6,cat:'jardim'},borboleta:{e:'🦋',w:6,cat:'jardim'},morango:{e:'🍓',w:6,cat:'jardim'},pipa:{e:'🪁',w:9,cat:'jardim'},
+};
+const H_CATS=[['moveis','🛋️'],['cozinha','🍳'],['banheiro','🛁'],['enfeites','🖼️'],['menina','🎀'],['menino','⚽'],['jardim','🌳'],['pessoas','👨‍👩‍👧']];
+const H_DEFAULT={
+ quarto:{w:0,f:0,items:[{k:'tapete',x:52,y:97},{k:'cama',x:30,y:90},{k:'estante',x:84,y:84},{k:'urso',x:52,y:84},{k:'planta',x:95,y:92}]},
+ cozinha:{w:3,f:3,items:[{k:'geladeira',x:12,y:88},{k:'fogao',x:32,y:88},{k:'pia',x:56,y:88},{k:'mesa',x:82,y:92},{k:'frutas',x:78,y:73}]},
+ banheiro:{w:1,f:4,items:[{k:'banheira',x:28,y:90},{k:'vaso',x:62,y:88},{k:'espelho',x:80,y:46},{k:'patinho',x:24,y:74}]},
+ sala:{w:2,f:1,items:[{k:'tapete',x:46,y:97},{k:'sofa',x:40,y:88},{k:'tv',x:82,y:80},{k:'planta',x:10,y:90},{k:'quadro',x:42,y:36}]},
+ jardim:{w:1,f:9,items:[{k:'arvore',x:18,y:86},{k:'tulipa',x:46,y:92},{k:'girassol',x:54,y:92},{k:'escorrega',x:80,y:88}]},
+};
+function houseData(){
+ if(!G.house||!G.house.rooms){G.house={room:'quarto',rooms:JSON.parse(JSON.stringify(H_DEFAULT))};}
+ ROOMS.forEach(([r])=>{if(!G.house.rooms[r])G.house.rooms[r]=JSON.parse(JSON.stringify(H_DEFAULT[r]));});
+ return G.house;
+}
+function hRoom(){const h=houseData();return h.rooms[h.room];}
+function hPatternDefs(){
+ return `<defs>
+ <pattern id="hp-heart" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M8,12 C2,8 3,3 6,3 C7.5,3 8,4.5 8,4.5 C8,4.5 8.5,3 10,3 C13,3 14,8 8,12Z" fill="#fff" opacity=".7"/></pattern>
+ <pattern id="hp-star" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M9,3 L10.5,7.5 L15,7.5 L11.5,10 L12.8,14.5 L9,11.8 L5.2,14.5 L6.5,10 L3,7.5 L7.5,7.5Z" fill="#fff" opacity=".65"/></pattern>
+ <pattern id="hp-stripe" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="6" height="12" fill="#fff" opacity=".5"/></pattern>
+ <pattern id="hp-dot" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="2" fill="#fff" opacity=".7"/></pattern>
+ <pattern id="hp-wood" width="40" height="8" patternUnits="userSpaceOnUse"><rect width="40" height="8" fill="none" stroke="rgba(0,0,0,.18)" stroke-width=".8"/><line x1="20" y1="0" x2="20" y2="8" stroke="rgba(0,0,0,.15)" stroke-width=".8"/></pattern>
+ <pattern id="hp-tile" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="none" stroke="rgba(0,0,0,.15)" stroke-width=".6"/></pattern>
+ <pattern id="hp-grass" width="8" height="6" patternUnits="userSpaceOnUse"><path d="M1,6 L2,2 L3,6 M5,6 L6,1 L7,6" stroke="#5fae5b" stroke-width=".8" fill="none"/></pattern>
+ <pattern id="hp-sand" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".7" fill="#c9a964"/><circle cx="6" cy="6" r=".6" fill="#c9a964"/></pattern></defs>`;
+}
+function houseBg(room,rd){
+ const wl=H_WALLS[rd.w]||H_WALLS[0],fl=H_FLOORS[rd.f]||H_FLOORS[0];
+ const wallP=wl.p?`<rect width="160" height="70" fill="url(#hp-${wl.p})"/>`:'',floorP=fl.p?`<rect y="68" width="160" height="32" fill="url(#hp-${fl.p})"/>`:'';
+ let deco='';
+ if(room==='jardim'){
+  const night=wl.c==='#2b2f6b';
+  deco=`${night?'<circle cx="138" cy="16" r="7" fill="#fff6c9"/>':'<circle cx="138" cy="16" r="8" fill="#ffd23f"/>'}<g fill="#fff" opacity=".85"><ellipse cx="30" cy="16" rx="12" ry="4"/><ellipse cx="36" cy="13" rx="7" ry="4"/><ellipse cx="96" cy="24" rx="10" ry="3.5"/></g>
+  <g fill="#fff" stroke="#c9b79c" stroke-width=".6">${[...Array(16)].map((_,i)=>`<rect x="${i*10+1}" y="54" width="6" height="16" rx="1"/>`).join('')}<rect x="0" y="58" width="160" height="3"/><rect x="0" y="65" width="160" height="3"/></g>`;
+ }else{
+  const win=room==='banheiro'?`<circle cx="130" cy="22" r="11" fill="#9fd3ff" stroke="#fff" stroke-width="2.5"/><path d="M122,24 Q130,16 138,24" stroke="#fff" stroke-width="1" fill="none" opacity=".7"/>`
+   :`<rect x="112" y="10" width="36" height="30" rx="2" fill="#9fd3ff" stroke="#fff" stroke-width="2.5"/><line x1="130" y1="10" x2="130" y2="40" stroke="#fff" stroke-width="2"/><line x1="112" y1="25" x2="148" y2="25" stroke="#fff" stroke-width="2"/><circle cx="141" cy="17" r="3" fill="#ffd23f"/><path d="M108,8 Q112,26 110,44 L106,44 L106,8Z M152,8 Q148,26 150,44 L154,44 L154,8Z" fill="#ff9ec4" opacity=".9"/>`;
+  deco=win+`<rect x="0" y="66" width="160" height="2.5" fill="rgba(0,0,0,.12)"/>`;
+ }
+ const inside=room!=='jardim';
+ const depth=inside?`<path d="M0,0 L14,8 L14,66 L0,78Z" fill="#000" opacity=".10"/><path d="M160,0 L146,8 L146,66 L160,78Z" fill="#000" opacity=".10"/>
+  <rect x="0" y="0" width="160" height="8" fill="#000" opacity=".05"/><rect x="14" y="64" width="132" height="3.5" fill="#fff" opacity=".7"/><rect x="14" y="67.5" width="132" height="1" fill="#000" opacity=".15"/>
+  <path d="M112,40 L148,40 L160,100 L96,100Z" fill="#fff8d6" opacity=".18"/>`:'';
+ const floorShape=inside?`<path d="M14,67 L146,67 L160,78 L160,100 L0,100 L0,78Z" fill="${fl.c}"/>${fl.p?`<path d="M14,67 L146,67 L160,78 L160,100 L0,100 L0,78Z" fill="url(#hp-${fl.p})"/>`:''}`:`<rect y="68" width="160" height="32" fill="${fl.c}"/>${floorP}`;
+ return `<svg class="house-bg" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice">${hPatternDefs()}
+  <defs><linearGradient id="hwallL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity=".06"/></linearGradient>
+  <linearGradient id="hfloorL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient></defs>
+  <rect width="160" height="78" fill="${wl.c}"/>${wallP}<rect width="160" height="78" fill="url(#hwallL)"/>${deco}${floorShape}<rect y="66" width="160" height="34" fill="url(#hfloorL)"/>${depth}</svg>`;
+}
+let hGid=0;
+function furnSVG(f,c){const F=FURN[f],id='hg'+(++hGid);
+ return `<svg viewBox="${F.vb}"><defs><linearGradient id="${id}" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="${shade(c,.35)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${shade(c,-.12)}"/></linearGradient></defs>${F.d(`url(#${id})`,shade(c,-.3))}</svg>`;}
+function hItemArt(it){
+ if(it.k.startsWith('p:')){return avatarSVG(memberLook(it.k.slice(2)));}
+ const def=HI[it.k];if(!def)return '';
+ if(def.f){const c=H_COLS[it.c!=null?it.c:def.c]||H_COLS[0];return furnSVG(def.f,c);}
+ return `<span class="hemo" style="font-size:${(def.w*(it.s||1)*.82).toFixed(2)}cqw">${def.e}</span>`;
+}
+function hItemW(it){return (it.k.startsWith('p:')?11:(HI[it.k]||{w:8}).w)*(it.s||1);}
+function hItemHTML(it,i){
+ const onWall=it.y<62;
+ return `<div class="hi ${ui.hsel===i?'sel':''} ${onWall?'wall':''}" data-i="${i}" style="left:${it.x}%;top:${it.y}%;width:${hItemW(it).toFixed(2)}cqw;z-index:${['tapete','piscina'].includes(it.k)?i+1:Math.round(it.y*10)+i};--fx:${it.fl?-1:1}">${onWall?'':'<i class="hshadow"></i>'}<div class="hart">${hItemArt(it)}</div></div>`;
+}
+SCREENS.casa=()=>{
+ const h=houseData(),rd=hRoom(),cat=ui.hcat||'moveis',tool=ui.htool||'items';
+ const people=['me',...(G.family||[]).map(m=>m.id)];
+ const sel=ui.hsel!=null?rd.items[ui.hsel]:null;
+ let panel='';
+ if(tool==='wall')panel=`<div class="swatches">${H_WALLS.map((w,i)=>`<button class="hsw ${rd.w===i?'on':''}" style="background:${w.c}" onclick="hSet('w',${i})">${w.p?{heart:'💗',star:'⭐',stripe:'〰️',dot:'•'}[w.p]:''}</button>`).join('')}</div>`;
+ else if(tool==='floor')panel=`<div class="swatches">${H_FLOORS.map((f,i)=>`<button class="hsw ${rd.f===i?'on':''}" style="background:${f.c}" onclick="hSet('f',${i})">${f.p?{wood:'🪵',tile:'▦',grass:'🌱',sand:'🏖️'}[f.p]:''}</button>`).join('')}</div>`;
+ else{
+  const list=cat==='pessoas'?people.map(id=>`<button class="hcat-item person" onclick="hAdd('p:${id}')">${avatarSVG(memberLook(id),{head:true})}</button>`).join('')
+   :Object.keys(HI).filter(k=>HI[k].cat===cat).map(k=>`<button class="hcat-item" onclick="hAdd('${k}')">${HI[k].f?furnSVG(HI[k].f,H_COLS[HI[k].c]):`<span>${HI[k].e}</span>`}</button>`).join('');
+  panel=`<div class="tabs hcats">${H_CATS.map(([c,e])=>`<button class="chip-btn ${cat===c?'on':''}" onclick="ui.hcat='${c}';render()">${e} ${t('hc_'+c)}</button>`).join('')}</div><div class="hcat-grid">${list}</div>`;
+ }
+ const selBar=sel?`<div class="hsel-bar"><span class="muted">${t('h_sel')}</span>
+  <button class="chip-btn" onclick="hScale(-1)" aria-label="menor">➖</button><button class="chip-btn" onclick="hScale(1)" aria-label="maior">➕</button>
+  <button class="chip-btn" onclick="hFlip()" aria-label="virar">↔️</button><button class="chip-btn" onclick="hFront()" aria-label="frente">⬆️</button>
+  ${sel.k.startsWith('p:')||!HI[sel.k]||!HI[sel.k].f?'':`<button class="chip-btn" onclick="hColor()" aria-label="cor">🎨</button>`}
+  <button class="chip-btn" onclick="hDel()" aria-label="tirar">🗑️</button></div>`:'';
+ return `<div class="house-top">
+  <div class="tabs hrooms">${ROOMS.map(([r,e])=>`<button class="chip-btn ${h.room===r?'on':''}" onclick="hRoomGo('${r}')">${e} ${t('h_'+r)}</button>`).join('')}</div>
+  <div class="house-scene" id="hscene">${houseBg(h.room,rd)}${rd.items.map(hItemHTML).join('')}</div>
+  ${selBar||`<p class="center muted small hhint">${t('h_hint')}</p>`}
+ </div>
+ <div class="tabs htools"><button class="chip-btn ${tool==='items'?'on':''}" onclick="ui.htool='items';render()">🧸 ${t('h_items')}</button>
+  <button class="chip-btn ${tool==='wall'?'on':''}" onclick="ui.htool='wall';render()">🧱 ${h.room==='jardim'?t('h_sky'):t('h_wall')}</button>
+  <button class="chip-btn ${tool==='floor'?'on':''}" onclick="ui.htool='floor';render()">🟫 ${t('h_floor')}</button>
+  <div class="sp"></div><button class="chip-btn" onclick="hAskClear()">🧹 ${t('h_clear')}</button></div>
+ ${panel}`;
+};
+AFTER.casa=()=>{
+ const sc=document.getElementById('hscene');if(!sc)return;
+ let drag=null;
+ sc.addEventListener('pointerdown',e=>{
+  const el=e.target.closest('.hi');
+  if(!el){if(ui.hsel!=null){ui.hsel=null;render();}return;}
+  const i=+el.dataset.i,r=sc.getBoundingClientRect(),it=hRoom().items[i];
+  drag={i,el,r,dx:(e.clientX-r.left)/r.width*100-it.x,dy:(e.clientY-r.top)/r.height*100-it.y,moved:false};
+  el.setPointerCapture(e.pointerId);
+  if(ui.hsel!==i){sc.querySelectorAll('.hi.sel').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');ui.hselPending=i;}
+  e.preventDefault();
+ });
+ sc.addEventListener('pointermove',e=>{
+  if(!drag)return;const it=hRoom().items[drag.i];
+  it.x=clamp((e.clientX-drag.r.left)/drag.r.width*100-drag.dx,0,100);it.y=clamp((e.clientY-drag.r.top)/drag.r.height*100-drag.dy,8,104);
+  drag.el.style.left=it.x+'%';drag.el.style.top=it.y+'%';drag.moved=true;
+ });
+ const end=()=>{if(!drag)return;const i=drag.i;drag=null;save();if(ui.hselPending!=null||ui.hsel!==i){ui.hsel=i;ui.hselPending=null;render();}};
+ sc.addEventListener('pointerup',end);sc.addEventListener('pointercancel',end);
+};
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function hRoomGo(r){houseData().room=r;ui.hsel=null;save();sfx.click();render();}
+function hSet(k,i){hRoom()[k]=i;save();sfx.click();render();}
+function hAdd(k){const rd=hRoom(),wall=['quadro','relogio','espelho','arcoiris','estrela','balao','pipa','passaro','borboleta'].includes(k);
+ rd.items.push({k,x:40+Math.random()*20,y:wall?45:90});ui.hsel=rd.items.length-1;save();sfx.ok();render();}
+function hSelItem(){const rd=hRoom();return ui.hsel!=null?rd.items[ui.hsel]:null;}
+function hScale(d){const it=hSelItem();if(!it)return;it.s=clamp((it.s||1)*(d>0?1.18:1/1.18),.35,3);save();render();}
+function hFlip(){const it=hSelItem();if(!it)return;it.fl=!it.fl;save();render();}
+function hFront(){const rd=hRoom(),it=hSelItem();if(!it)return;rd.items.splice(ui.hsel,1);rd.items.push(it);ui.hsel=rd.items.length-1;save();render();}
+function hColor(){const it=hSelItem();if(!it||!HI[it.k]||!HI[it.k].f)return;it.c=((it.c!=null?it.c:HI[it.k].c)+1)%H_COLS.length;save();sfx.click();render();}
+function hDel(){const rd=hRoom();if(ui.hsel==null)return;rd.items.splice(ui.hsel,1);ui.hsel=null;save();sfx.click();render();}
+function hAskClear(){sfx.click();modal(`<div class="big">🧹</div><p style="font-size:1.15rem">${t('h_clear_q')}</p><div class="row center mt"><button class="btn ghost" onclick="closeModal()">${t('cancel')}</button><button class="btn" onclick="hClear()">${t('h_yes')}</button></div>`);}
+function hClear(){hRoom().items=[];ui.hsel=null;save();closeModal();render();}
 
 /* ============ INICIO ============ */
 document.addEventListener('visibilitychange',()=>{lastTs=performance.now();});
